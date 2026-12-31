@@ -1,5 +1,6 @@
 import json
 import re
+import time
 from datetime import datetime
 from pydantic import BaseModel, Field
 from google import genai
@@ -24,9 +25,22 @@ def verify_citations(brief: ScopingBrief, raw_evidence: dict) -> list[str]:
             hallucinated.append(cid)
     return hallucinated
 
+def get_candidate_models(client) -> list[str]:
+    """Starts with gemini-3.5-flash-lite and dynamically appends available flash/gemma models on your key."""
+    candidates = ["gemini-3.5-flash-lite"]
+    try:
+        for m in client.models.list():
+            name = m.name.replace("models/", "")
+            if ("flash" in name or "gemma-3" in name) and "tts" not in name and "image" not in name and name not in candidates:
+                candidates.append(name)
+    except Exception:
+        pass
+    candidates.append("gemini-3.5-flash-lite")  # Final retry after backoff
+    return candidates[:5]
+
 def generate_with_fallback(client, prompt: str, system_instruction: str):
-    """Tries primary free-tier model and falls back automatically on 503/429 spikes."""
-    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
+    """Tries primary model and falls back across active models on your API key with retry backoff."""
+    models_to_try = get_candidate_models(client)
     last_error = None
     for model_name in models_to_try:
         try:
@@ -42,7 +56,8 @@ def generate_with_fallback(client, prompt: str, system_instruction: str):
                 ),
             )
         except Exception as e:
-            print(f"⚠️ {model_name} unavailable ({type(e).__name__}), trying fallback...")
+            print(f"⚠️ {model_name} unavailable ({type(e).__name__}), waiting 5s before fallback...")
+            time.sleep(5)
             last_error = e
     raise last_error
 
