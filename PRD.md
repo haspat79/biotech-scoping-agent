@@ -2,7 +2,7 @@
 
 | Metadata | Details |
 | :--- | :--- |
-| **Owner** | Tisha Patel, Technical Product / Program Manager |
+| **Owner** | Hasmukh Patel, Technical Product / Program Manager |
 | **Stakeholders** | Translational Biology (Wet-Lab), Computational Biology, Data Engineering |
 | **Stack** | Gemini Flash-Lite (Google AI Studio) + Python + MyGene / UniProt / Europe PMC APIs + GitHub Actions |
 
