@@ -26,7 +26,7 @@ def verify_citations(brief: ScopingBrief, raw_evidence: dict) -> list[str]:
 
 def generate_with_fallback(client, prompt: str, system_instruction: str):
     """Tries primary free-tier model and falls back automatically on 503/429 spikes."""
-    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3-flash-preview"]
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
     last_error = None
     for model_name in models_to_try:
         try:
